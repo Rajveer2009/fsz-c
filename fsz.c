@@ -20,8 +20,8 @@
 #define ANSI_STYLE_BOLD "\x1b[1m"
 #define ANSI_STYLE_UNDERLINE "\x1b[4m"
 
-int file_exists(char *file_name);
-int64_t get_file_size(char *file_name);
+int file_exists(char *file_path);
+int64_t get_file_size(char *file_path);
 char *get_size_in_words(int64_t size);
 
 int main(int argc, char *argv[]) {
@@ -29,15 +29,22 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  char *file_name = argv[1];
+  char *file_path = argv[1];
 
-  if (file_exists(file_name) != 1) {
+  if (file_exists(file_path) != 1) {
     return 2;
   }
 
-  int64_t file_size = get_file_size(file_name);
+  int64_t file_size = get_file_size(file_path);
   if (file_size == -1) {
     return 2;
+  }
+
+  char *file_name = strrchr(file_path, '/');
+  if (file_name) {
+    file_name = file_name + 1;
+  } else {
+    file_name = file_path;
   }
 
   printf("%s%s%s%s %s%s%s%s %s%s%s\n", ANSI_COLOR_YELLOW, ANSI_STYLE_UNDERLINE,
@@ -48,14 +55,14 @@ int main(int argc, char *argv[]) {
   return 0;
 }
 
-int file_exists(char *file_name) {
+int file_exists(char *file_path) {
   struct stat buffer;
-  return (stat(file_name, &buffer) == 0);
+  return (stat(file_path, &buffer) == 0);
 }
 
-int64_t get_file_size(char *file_name) {
+int64_t get_file_size(char *file_path) {
   struct stat file_info;
-  stat(file_name, &file_info);
+  stat(file_path, &file_info);
 
   return file_info.st_size;
 }
